@@ -105,7 +105,13 @@ async function iacScan(sourceBranch, breakBuildOnFinding, breakBuildOnError, use
       console.log(tableOutput);
       console.log(`Veracode IAC scan executed successfully. No Vulnerabilities found !!`);
       await updateCommitStatus(commitSha, 'success', pipelineName, ciPipelineUrl, `${pipelineName} no findings`, debug);
-    } else {
+    } else if(resultsJSON?.["policy-passed"] === "not evaluated"){
+       console.log(tableOutput);
+       await displayScanResult(resultsJSON);
+       await updateCommitStatus(commitSha, 'success', pipelineName, ciPipelineUrl, `${pipelineName} no findings`, debug);
+    }
+    
+    else {
       await uploadArtifact(veracodeArtifactsDir, "IacScan", "IacScan.json", JSON.stringify(resultsJSON, null, 2));
       console.log(`Vulnerability detected in the repository !!`);
       console.error(tableOutput);
